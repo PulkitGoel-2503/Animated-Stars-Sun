@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beautiful Merging Star Animation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: radial-gradient(circle at bottom, #0b1220 0%, #000 100%);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            transition: all 2s ease-in-out;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.3);
+            }
+        }
+
+        .big-star {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff 30%, #ffd700 70%, transparent 100%);
+            box-shadow: 0 0 60px 20px #ffd700;
+            transform: scale(0);
+            opacity: 0;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                transform: scale(1);
+                opacity: 0.8;
+                box-shadow: 0 0 40px 15px #ffd700;
+            }
+
+            to {
+                transform: scale(1.2);
+                opacity: 1;
+                box-shadow: 0 0 80px 30px #fff;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        const numStars = 80;
+        const stars = [];
+
+        // Create stars randomly
+        for (let i = 0; i < numStars; i++) {
+            const star = document.createElement('div');
+            const size = Math.random() * 3 + 1;
+            star.classList.add('star');
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            document.body.appendChild(star);
+            stars.push(star);
+        }
+
+        // Create a hidden big star
+        const bigStar = document.createElement('div');
+        bigStar.classList.add('big-star');
+        bigStar.style.width = '120px';
+        bigStar.style.height = '120px';
+        bigStar.style.top = '50%';
+        bigStar.style.left = '50%';
+        bigStar.style.transform = 'translate(-50%, -50%) scale(0)';
+        document.body.appendChild(bigStar);
+
+        let merged = false;
+
+        document.body.addEventListener('click', () => {
+            if (!merged) {
+                // Merge small stars into the center
+                stars.forEach(star => {
+                    star.style.top = '50%';
+                    star.style.left = '50%';
+                    star.style.width = '2px';
+                    star.style.height = '2px';
+                    star.style.opacity = '0';
+                });
+
+                setTimeout(() => {
+                    bigStar.style.transform = 'translate(-50%, -50%) scale(1)';
+                    bigStar.style.opacity = '1';
+                }, 2000);
+
+                merged = true;
+            } else {
+                // Disperse stars again
+                bigStar.style.transform = 'translate(-50%, -50%) scale(0)';
+                bigStar.style.opacity = '0';
+                setTimeout(() => {
+                    stars.forEach(star => {
+                        star.style.top = Math.random() * 100 + 'vh';
+                        star.style.left = Math.random() * 100 + 'vw';
+                        star.style.width = Math.random() * 3 + 1 + 'px';
+                        star.style.height = star.style.width;
+                        star.style.opacity = '0.8';
+                    });
+                }, 1000);
+                merged = false;
+            }
+        });
+
+        // Responsive star reposition on resize
+        window.addEventListener('resize', () => {
+            stars.forEach(star => {
+                star.style.top = Math.random() * 100 + 'vh';
+                star.style.left = Math.random() * 100 + 'vw';
+            });
+        });
+    </script>
+</body>
+
+</html>
